@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI & DS Attendance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; 
+            background-image: url('shanmugha.jpg'); 
+            background-size: cover; background-position: center; 
+            background-repeat: no-repeat; background-attachment: fixed; 
+        }
+        
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6); z-index: -1;
+        }
+
+        .login-box { 
+            background: rgba(255, 255, 255, 0.98); 
+            /* Reduced padding for a more compact look */
+            padding: 20px 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+            /* Slightly reduced width */
+            width: 340px; 
+            text-align: center;
+        }
+
+        h2 { 
+            margin-bottom: 5px; 
+            color: #333; 
+            font-size: 20px; /* Slightly smaller font */
+            font-weight: 700;
+        }
+
+        .subtitle {
+            margin-top: 0; 
+            margin-bottom: 15px; /* Reduced margin */
+            color: #666; 
+            font-size: 9px; /* Smaller font */
+            font-weight: 600; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            white-space: nowrap; 
+        }
+        
+        .input-wrapper { position: relative; width: 100%; margin-bottom: 12px; /* Reduced margin */ }
+        
+        .input-wrapper input { 
+            width: 100%; padding: 10px 12px; padding-right: 40px; margin: 0; 
+            box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; /* Smaller font */
+        }
+
+        .input-wrapper i {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            color: #888; font-size: 13px;
+        }
+        .input-wrapper i.clickable { cursor: pointer; }
+        .input-wrapper i.clickable:hover { color: #333; }
+        
+        /* CAPTCHA STYLES */
+        .captcha-container {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f0f2f5; padding: 6px; /* Reduced padding */
+            border-radius: 6px; margin-bottom: 12px; border: 1px solid #ccc;
+        }
+        .captcha-code {
+            font-family: 'Courier New', Courier, monospace; font-weight: bold; 
+            font-size: 16px; /* Smaller font */
+            letter-spacing: 3px; color: #333; text-decoration: line-through;
+            user-select: none;
+        }
+        .refresh-btn { cursor: pointer; color: #e65100; font-size: 13px; }
+        
+        button { 
+            width: 100%; padding: 10px; background: #e65100; color: white; 
+            border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; 
+            transition: background 0.3s; margin-top: 5px;
+        }
+        button:hover { background: #bf360c; }
+
+        #error { color: #d32f2f; margin-top: 10px; font-size: 11px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Attendance Portal</h2>
+        <p class="subtitle">Department of Artificial Intelligence and Data Science</p>
+        
+        <!-- Email Field -->
+        <div class="input-wrapper">
+            <input type="email" id="email" placeholder="Email ID">
+            <i class="fa-solid fa-envelope"></i>
+        </div>
+        
+        <!-- Password Field -->
+        <div class="input-wrapper">
+            <input type="password" id="password" placeholder="Password">
+            <i class="fa-solid fa-eye clickable" id="toggleLoginEye" onclick="toggleLoginPassword()"></i>
+        </div>
+
+        <!-- CAPTCHA Section -->
+        <div class="captcha-container">
+            <span id="captchaDisplay" class="captcha-code"></span>
+            <i class="fa-solid fa-rotate-right refresh-btn" onclick="generateCaptcha()" title="Refresh Captcha"></i>
+        </div>
+        <div class="input-wrapper">
+            <input type="text" id="captchaInput" placeholder="Enter Captcha Code">
+        </div>
+
+        <button onclick="login()">Login</button>
+        <p id="error"></p>
+    </div>
+
+    <script>
+        let generatedCaptcha = "";
+
+        // Initialize Captcha on Load
+        document.addEventListener('DOMContentLoaded', generateCaptcha);
+
+        function generateCaptcha() {
+            const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+            let captcha = "";
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            generatedCaptcha = captcha;
+            document.getElementById("captchaDisplay").innerText = captcha;
+            document.getElementById("captchaInput").value = ""; 
+        }
+
+        function toggleLoginPassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('toggleLoginEye');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const captchaInput = document.getElementById('captchaInput').value.trim();
+            const errorP = document.getElementById('error');
+            const btn = document.querySelector('button');
+
+            // 1. Validate Captcha
+            if (captchaInput !== generatedCaptcha) {
+                errorP.innerText = "Incorrect Captcha. Please try again.";
+                generateCaptcha(); 
+                return;
+            }
+
+            if(!email || !password) {
+                errorP.innerText = "Please fill in all fields.";
+                return;
+            }
+
+            btn.innerText = "Checking...";
+            errorP.innerText = "";
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    localStorage.setItem('staffLoggedIn', 'true');
+                    localStorage.setItem('currentUser', email); 
+                    window.location.href = 'dashboard.html';
+                } else {
+                    // Updated error handling to catch specific server messages
+                    errorP.innerText = data.message || data.error || "Login failed.";
+                    btn.innerText = "Login";
+                    generateCaptcha(); 
+                }
+            } catch (err) {
+                errorP.innerText = "Cannot connect to server.";
+                btn.innerText = "Login";
+            }
+        }
+    </script>
+</body>
+</html>
